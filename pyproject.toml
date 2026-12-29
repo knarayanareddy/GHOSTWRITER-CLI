@@ -29,7 +29,7 @@ dependencies = [
   "cryptography==50.0.0",
   "grapheme==0.6.0",
   "textual==8.2.7",
-  "ollama==0.6.2",
+  "ollama==0.6.5",
   "tomli==2.4.1; python_version < '3.11'",
 ]
 
