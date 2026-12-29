@@ -156,6 +156,7 @@ def write(
         if save:
             md_path = manager.drafts_dir / f"{_timestamp()}-{_slug(review.content)}.md"
             md_path.write_text(review.content + "\n", encoding="utf-8")
+            os.chmod(md_path, 0o600)
             click.echo(f"Saved approved draft: {md_path}", err=True)
         if json_output:
             click.echo(json.dumps({"state": approved.state, "staged_path": str(staged_path), "draft": approved.content}, ensure_ascii=False))

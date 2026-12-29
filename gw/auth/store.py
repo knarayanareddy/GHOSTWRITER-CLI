@@ -140,7 +140,8 @@ class CredentialStore:
     def _write_encrypted_all(self, data: dict[str, dict[str, str]]) -> None:
         crypto = _CryptoBackend.load()
         passphrase = self.passphrase_provider()
-        self.config_dir.mkdir(parents=True, exist_ok=True)
+        self.config_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(self.config_dir, 0o700)
         payload = json.dumps(data, sort_keys=True).encode("utf-8")
         encrypted = crypto.encrypt(payload, passphrase)
         tmp = self.encrypted_path.with_suffix(".enc.tmp")

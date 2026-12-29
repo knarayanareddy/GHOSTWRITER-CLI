@@ -17,6 +17,14 @@ class Eraser:
 
     def erase_file(self, path: Path) -> None:
         target = path.expanduser()
+        if target.is_symlink():
+            # Never follow a symlink: only remove the link itself so files
+            # outside the session tree are not overwritten or deleted.
+            try:
+                target.unlink(missing_ok=True)
+            except OSError as exc:
+                LOG.warning("secure erase failed path_redacted=true error=%s", type(exc).__name__)
+            return
         if not target.exists() or not target.is_file():
             return
         self._warn_if_copy_on_write_fs(target)
@@ -41,13 +49,18 @@ class Eraser:
 
     def erase_tree(self, path: Path) -> None:
         target = path.expanduser()
+        if target.is_symlink():
+            self.erase_file(target)
+            return
         if not target.exists():
             return
         if target.is_file():
             self.erase_file(target)
             return
         for child in sorted(target.rglob("*"), reverse=True):
-            if child.is_file() or child.is_symlink():
+            if child.is_symlink():
+                self.erase_file(child)
+            elif child.is_file():
                 self.erase_file(child)
             elif child.is_dir():
                 try:
