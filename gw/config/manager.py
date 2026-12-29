@@ -88,11 +88,14 @@ class ConfigManager:
 
     def write(self, cfg: GhostWriterConfig) -> None:
         try:
-            self.config_dir.mkdir(parents=True, exist_ok=True)
-            self.profiles_dir.mkdir(parents=True, exist_ok=True)
-            self.drafts_dir.mkdir(parents=True, exist_ok=True)
+            self.config_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.profiles_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.drafts_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            for directory in (self.config_dir, self.profiles_dir, self.drafts_dir):
+                os.chmod(directory, 0o700)
             tmp = self.config_path.with_suffix(".toml.tmp")
             tmp.write_text(self._to_toml(cfg), encoding="utf-8")
+            os.chmod(tmp, 0o600)
             tmp.replace(self.config_path)
         except OSError as exc:
             raise ConfigError("Cannot write GhostWriter config to disk.", recovery_hint="Check disk space and permissions.") from exc
@@ -101,6 +104,7 @@ class ConfigManager:
         backup = self.config_path.with_suffix(self.config_path.suffix + ".backup")
         try:
             shutil.copy2(self.config_path, backup)
+            os.chmod(backup, 0o600)
             module_name = f"gw.config.migrations.v{from_version.replace('.', '_')}_to_v{CURRENT_SCHEMA_VERSION.replace('.', '_')}"
             migration = importlib.import_module(module_name)
             new_text = migration.migrate(self.config_path.read_text(encoding="utf-8"))

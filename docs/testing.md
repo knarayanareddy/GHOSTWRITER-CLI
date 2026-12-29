@@ -20,7 +20,12 @@ pytest --cov=gw --cov-report=term-missing --cov-fail-under=85
 ruff check gw tests
 mypy gw
 bandit -q -r gw -c pyproject.toml
+pip-audit --strict -r requirements.txt
 ```
+
+CI runs all of these gates, the coverage threshold, smoke checks, and a wheel
+build on pushes and pull requests. Release runs the same gates before building
+artifacts and publishing.
 
 ## Test layout
 

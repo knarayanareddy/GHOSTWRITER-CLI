@@ -72,7 +72,8 @@ GhostWriter CLI is implemented as a production-oriented beta package.
 - **Human approval required:** drafts must be approved before publishing.
 - **Publish confirmation required:** every publish target prompts with default `No`.
 - **No telemetry:** no analytics, crash beacons, automatic version checks, or background network calls.
-- **Best-effort secure cleanup:** session temp files and successfully published staged drafts are erased using the eraser module.
+- **Best-effort secure cleanup:** session temp files and successfully published staged drafts are erased using the eraser module; symbolic links are removed without following them.
+- **Private local files:** config, profiles, drafts, logs, and credential files are restricted to the current user (directories `0700`, files `0600`).
 
 ---
 
@@ -451,8 +452,12 @@ python -m pip install -e ".[dev]"
 ruff check gw tests
 mypy gw
 bandit -q -r gw -c pyproject.toml
+pip-audit --strict -r requirements.txt
 pytest --cov=gw --cov-report=term-missing --cov-fail-under=85
 ```
+
+CI runs all of these gates, smoke checks, and a wheel build with SHA-pinned
+actions.
 
 Project layout:
 

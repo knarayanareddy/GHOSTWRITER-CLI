@@ -10,19 +10,25 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import click
 
 from gw.models import APPROVED, REJECTED
 
-try:  # pragma: no cover - exercised when textual is installed in an interactive terminal.
+if TYPE_CHECKING:
     from textual.app import App, ComposeResult
     from textual.containers import Horizontal, Vertical
     from textual.widgets import Button, Footer, Header, Static, TextArea
-except Exception:  # noqa: BLE001 - dependency-light fallback for non-Textual environments.
-    App = None
-    ComposeResult = object
-    Horizontal = Vertical = Button = Footer = Header = Static = TextArea = None
+else:  # pragma: no cover - exercised when textual is installed in an interactive terminal.
+    try:
+        from textual.app import App, ComposeResult
+        from textual.containers import Horizontal, Vertical
+        from textual.widgets import Button, Footer, Header, Static, TextArea
+    except Exception:  # noqa: BLE001 - dependency-light fallback for non-Textual environments.
+        App = None  # type: ignore[assignment,misc]
+        ComposeResult = object
+        Horizontal = Vertical = Button = Footer = Header = Static = TextArea = None  # type: ignore[assignment,misc]
 
 
 @dataclass(frozen=True)
@@ -33,7 +39,7 @@ class ReviewResult:
 
 if App is not None:  # pragma: no cover - difficult to run headless across all CI terminals.
 
-    class _DraftReviewApp(App[ReviewResult]):  # type: ignore[misc]
+    class _DraftReviewApp(App[ReviewResult]):
         """Textual app for reviewing, editing, approving, or rejecting a draft."""
 
         CSS = """

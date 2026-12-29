@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 import sys
 from collections.abc import Iterable
@@ -74,6 +75,7 @@ def configure_logging(level: str = "info", log_file: Path | None = None) -> None
         path = log_file.expanduser()
         path.parent.mkdir(parents=True, exist_ok=True)
         fh = logging.FileHandler(path, encoding="utf-8")
+        os.chmod(path, 0o600)
         fh.setFormatter(formatter)
         fh.setLevel(numeric)
         root.addHandler(fh)
